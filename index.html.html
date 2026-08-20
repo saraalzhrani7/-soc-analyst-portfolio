@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>سارة الزهراني — محلل استجابة لحوادث الأمن السيبراني</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: #150c26;
+    --bg-soft: #1e1339;
+    --panel: #241a42;
+    --purple: #6a3aa8;
+    --purple-bright: #9d6fd9;
+    --maroon: #b8264a;
+    --maroon-soft: #7a1c34;
+    --ink: #f3eefc;
+    --ink-dim: #b8a9d9;
+    --ink-faint: #8171a3;
+    --line: rgba(157, 111, 217, 0.18);
+    --mono: 'JetBrains Mono', monospace;
+    --sans: 'Tajawal', sans-serif;
+  }
+
+  * { margin:0; padding:0; box-sizing:border-box; }
+
+  html { scroll-behavior:smooth; }
+
+  body{
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--sans);
+    line-height: 1.7;
+    overflow-x: hidden;
+  }
+
+  body::before{
+    content:"";
+    position: fixed;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 900px 500px at 85% -10%, rgba(184,38,74,0.25), transparent 60%),
+      radial-gradient(ellipse 700px 600px at -10% 40%, rgba(106,58,168,0.35), transparent 60%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .stripes{
+    position: fixed;
+    top:0; right:0; bottom:0;
+    width: 10px;
+    display:flex;
+    z-index: 5;
+  }
+  .stripes span{ flex:1; height:100%; }
+  .stripes span:nth-child(1){ background: var(--maroon); }
+  .stripes span:nth-child(2){ background: var(--bg); }
+  .stripes span:nth-child(3){ background: var(--maroon-soft); }
+
+  .wrap{ position:relative; z-index:1; max-width: 1040px; margin:0 auto; padding: 0 32px; }
+
+  /* ---------- NAV ---------- */
+  nav{
+    position: sticky; top:0; z-index: 20;
+    backdrop-filter: blur(14px);
+    background: rgba(21,12,38,0.75);
+    border-bottom: 1px solid var(--line);
+  }
+  nav .wrap{ display:flex; align-items:center; justify-content:space-between; padding: 18px 32px; }
+  .brand{ font-family: var(--mono); font-size: 14px; letter-spacing: 2px; color: var(--ink-dim); }
+  .brand b{ color: var(--purple-bright); }
+  nav ul{ list-style:none; display:flex; gap:28px; }
+  nav a{ color: var(--ink-dim); text-decoration:none; font-size:14px; transition: color .2s; }
+  nav a:hover{ color: var(--ink); }
+
+  /* ---------- HERO ---------- */
+  header.hero{ padding: 110px 0 90px; position:relative; }
+  .eyebrow{
+    font-family: var(--mono); font-size: 13px; color: var(--purple-bright);
+    letter-spacing: 3px; margin-bottom: 22px; display:flex; align-items:center; gap:10px;
+  }
+  .eyebrow::before{ content:""; width:24px; height:1px; background: var(--purple-bright); }
+
+  h1.title{
+    font-size: clamp(40px, 6vw, 68px);
+    font-weight: 900;
+    line-height: 1.15;
+    margin-bottom: 24px;
+    background: linear-gradient(95deg, #ffffff 20%, var(--purple-bright) 65%, var(--maroon) 95%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .hero-sub{ font-size: 19px; color: var(--ink-dim); max-width: 620px; font-weight:300; }
+  .hero-sub b{ color: var(--ink); font-weight: 500; }
+
+  .hero-meta{ display:flex; gap:14px; margin-top: 38px; flex-wrap:wrap; }
+  .chip{
+    font-family: var(--mono); font-size: 12.5px; color: var(--ink-dim);
+    border: 1px solid var(--line); padding: 8px 16px; border-radius: 100px;
+    background: rgba(255,255,255,0.02);
+  }
+
+  /* ---------- SECTION HEADS ---------- */
+  .sec-head{ display:flex; align-items:baseline; gap:16px; margin-bottom: 46px; }
+  .sec-num{ font-family: var(--mono); font-size: 14px; color: var(--maroon); }
+  .sec-title{ font-size: 30px; font-weight: 700; }
+  .sec-rule{ flex:1; height:1px; background: var(--line); }
+
+  section{ padding: 90px 0; border-top: 1px solid var(--line); }
+
+  /* ---------- CHALLENGE GRID ---------- */
+  .challenge-grid{ display:grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  .challenge{
+    background: var(--panel); border: 1px solid var(--line); border-radius: 14px;
+    padding: 26px 28px; position: relative; overflow:hidden;
+  }
+  .challenge::before{
+    content: attr(data-n); position:absolute; left: 14px; top: 8px;
+    font-family: var(--mono); font-size: 46px; font-weight: 700;
+    color: rgba(255,255,255,0.05);
+  }
+  .challenge p{ position:relative; font-size:15.5px; color: var(--ink-dim); }
+
+  /* ---------- CASE FILES (signature element) ---------- */
+  .case{
+    display:grid; grid-template-columns: 1fr 1fr; gap: 40px;
+    padding: 48px 0; border-top: 1px solid var(--line);
+    align-items: start;
+  }
+  .case:first-of-type{ border-top:none; padding-top:0; }
+
+  .case-info{ order:2; }
+  .case-tag{
+    font-family: var(--mono); font-size: 12px; color: var(--maroon);
+    display:flex; align-items:center; gap:8px; margin-bottom:14px;
+  }
+  .case-tag::before{ content:""; width:7px; height:7px; border-radius:50%; background: var(--maroon); box-shadow:0 0 8px var(--maroon); }
+  .case-info h3{ font-size: 24px; margin-bottom: 14px; font-weight:700; }
+  .case-info p{ color: var(--ink-dim); font-size: 15px; margin-bottom: 20px; }
+  .case-info ul{ list-style:none; display:flex; flex-direction:column; gap:9px; }
+  .case-info li{ font-size: 14px; color: var(--ink-dim); position:relative; padding-right:20px; }
+  .case-info li::before{ content:"›"; position:absolute; right:0; color: var(--purple-bright); font-weight:700; }
+
+  /* terminal card */
+  .terminal{
+    order:1;
+    background: #0d0817; border: 1px solid var(--line); border-radius: 12px;
+    overflow:hidden; box-shadow: 0 20px 50px -20px rgba(0,0,0,0.6);
+    direction: ltr; text-align:left;
+  }
+  .term-bar{
+    display:flex; align-items:center; gap:8px; padding: 12px 16px;
+    background: rgba(255,255,255,0.03); border-bottom:1px solid var(--line);
+  }
+  .term-bar span{ width:10px; height:10px; border-radius:50%; }
+  .term-bar span:nth-child(1){ background:#ef5350; }
+  .term-bar span:nth-child(2){ background:#ffb74d; }
+  .term-bar span:nth-child(3){ background:#66bb6a; }
+  .term-title{ font-family: var(--mono); font-size:11px; color: var(--ink-faint); margin-right:auto; padding-left:8px; }
+  .term-body{ padding: 18px 20px; font-family: var(--mono); font-size: 12.5px; line-height:1.9; }
+  .term-body .prompt{ color: #7ee787; }
+  .term-body .cmd{ color: #f3eefc; }
+  .term-body .comment{ color: var(--ink-faint); }
+  .term-body .flag{ color: var(--purple-bright); }
+  .term-body .alert{ color: #ff7b93; font-weight:600; }
+  .term-body .neutral{ color: #9fb3c8; }
+
+  @media (max-width: 760px){
+    .case{ grid-template-columns: 1fr; }
+    .case-info{ order:1; }
+    .terminal{ order:2; }
+    .challenge-grid{ grid-template-columns: 1fr; }
+  }
+
+  /* ---------- SKILLS ---------- */
+  .skills{ display:flex; flex-wrap:wrap; gap:12px; }
+  .skill{
+    font-family: var(--mono); font-size: 13.5px; padding: 12px 20px;
+    border: 1px solid var(--line); border-radius: 10px; color: var(--ink);
+    background: linear-gradient(180deg, rgba(157,111,217,0.06), transparent);
+  }
+  .skill b{ color: var(--purple-bright); font-weight:600; }
+
+  /* ---------- CONTACT ---------- */
+  footer{
+    padding: 100px 0 70px; text-align:center; position:relative;
+  }
+  footer h2{ font-size: clamp(32px,5vw,52px); font-weight:900; margin-bottom:20px; }
+  footer p{ color: var(--ink-dim); max-width:500px; margin: 0 auto 40px; }
+  .contact-links{ display:flex; gap:16px; justify-content:center; flex-wrap:wrap; }
+  .contact-links a{
+    font-family: var(--mono); font-size: 14px; text-decoration:none;
+    color: var(--ink); border:1px solid var(--purple-bright); padding: 14px 28px;
+    border-radius: 100px; transition: all .25s;
+  }
+  .contact-links a:hover{ background: var(--purple-bright); color:#150c26; }
+  .foot-note{ margin-top:60px; font-size:12px; color: var(--ink-faint); font-family:var(--mono); }
+</style>
+</head>
+<body>
+
+<div class="stripes"><span></span><span></span><span></span></div>
+
+<nav>
+  <div class="wrap">
+    <div class="brand">stc <b>×</b> misk — SOC.LOG</div>
+    <ul>
+      <li><a href="#challenges">التحديات</a></li>
+      <li><a href="#cases">التحقيقات</a></li>
+      <li><a href="#skills">المهارات</a></li>
+      <li><a href="#contact">تواصل</a></li>
+    </ul>
+  </div>
+</nav>
+
+<div class="wrap">
+
+  <header class="hero">
+    <div class="eyebrow">SOC ANALYST VIRTUAL EXPERIENCE — stc × مؤسسة مسك</div>
+    <h1 class="title">سارة الزهراني</h1>
+    <p class="hero-sub">
+      محلل استجابة لحوادث الأمن السيبراني. أربع قضايا حقيقية، من
+      <b>ماكرو خبيث مختبئ داخل ملف Excel</b> إلى
+      <b>اتصال صامت بسيرفر تحكم خارجي</b> —
+      وثّقتها هنا كما اكتشفتها، دليلًا دليلًا.
+    </p>
+    <div class="hero-meta">
+      <span class="chip">Static Malware Analysis</span>
+      <span class="chip">Network Forensics</span>
+      <span class="chip">SIEM / Log Analysis</span>
+      <span class="chip">Security Policy Writing</span>
+    </div>
+  </header>
+
+  <section id="challenges">
+    <div class="sec-head">
+      <span class="sec-num">01</span>
+      <h2 class="sec-title">التحدي</h2>
+      <span class="sec-rule"></span>
+    </div>
+    <p style="color:var(--ink-dim); max-width:640px; margin-bottom:36px; font-size:15.5px;">
+      دخلت التجربة بدور محلل استجابة لحوادث لدى فريق أمن معلومات stc، لمواجهة أربعة تحديات حقيقية
+      تواجه أي فريق SOC.
+    </p>
+    <div class="challenge-grid">
+      <div class="challenge" data-n="01"><p>رفع مستوى وعي الموظفين بأفضل ممارسات الأمن السيبراني</p></div>
+      <div class="challenge" data-n="02"><p>حماية أنظمة وشبكات stc من التهديدات الخارجية</p></div>
+      <div class="challenge" data-n="03"><p>التعامل مع الاختراقات المحتملة ومحاولة حصرها</p></div>
+      <div class="challenge" data-n="04"><p>حماية بيانات العملاء المسجلين لدى stc</p></div>
+    </div>
+  </section>
+
+  <section id="cases">
+    <div class="sec-head">
+      <span class="sec-num">02</span>
+      <h2 class="sec-title">ملفات التحقيق</h2>
+      <span class="sec-rule"></span>
+    </div>
+
+    <!-- CASE 1 -->
+    <div class="case">
+      <div class="case-info">
+        <div class="case-tag">CASE 01 — PHISHING ATTACHMENT</div>
+        <h3>ماكرو يفتح رابطًا خارجيًا فور فتح الملف</h3>
+        <p>
+          إيميل بعنوان "Pay slip review" يحمل مرفق Excel. تحليل ثابت باستخدام Oledump كشف
+          دالة <span style="font-family:var(--mono); color:var(--ink)">Workbook_open()</span>
+          تُنفَّذ تلقائيًا دون أي تفاعل من المستخدم.
+        </p>
+        <ul>
+          <li>تثبيت واستخدام Python وأداة Oledump</li>
+          <li>فحص ملفات Office المشبوهة دون تشغيل الكود الخبيث</li>
+          <li>توثيق الحادثة بتقرير رسمي</li>
+        </ul>
+      </div>
+      <div class="terminal">
+        <div class="term-bar"><span></span><span></span><span></span><div class="term-title">PowerShell — oledump</div></div>
+        <div class="term-body">
+<span class="prompt">PS&gt;</span> <span class="cmd">python oledump.py -s A4 -v PaySlip.xlsm</span><br>
+<span class="comment">Attribute VB_Name = "ThisWorkbook"</span><br>
+<br>
+<span class="flag">Sub</span> Workbook_open()<br>
+&nbsp;&nbsp;ActiveWorkbook.FollowHyperlink _<br>
+&nbsp;&nbsp;&nbsp;&nbsp;Address:=<span class="neutral">"https://youtube.com"</span><br>
+&nbsp;&nbsp;MsgBox <span class="alert">"Hacked !!!"</span><br>
+<span class="flag">End Sub</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- CASE 2 -->
+    <div class="case">
+      <div class="case-info">
+        <div class="case-tag">CASE 02 — C2 BEACON</div>
+        <h3>جهاز داخلي "يسجّل حضوره" لدى سيرفر خارجي</h3>
+        <p>
+          تحليل التقاط شبكي بـ Wireshark كشف طلب POST يحمل معرّف الجهاز، بتوقيع
+          User-Agent غريب لا ينتمي لأي متصفح حقيقي — بصمة برمجية خبيثة تتواصل مع سيرفر تحكم (C2).
+        </p>
+        <ul>
+          <li>Follow HTTP Stream لتفكيك المحادثة كاملة</li>
+          <li>استخلاص مؤشرات الاختراق (IOCs)</li>
+          <li>ربط النمط بسلوك C2 Check-in المعروف</li>
+        </ul>
+      </div>
+      <div class="terminal">
+        <div class="term-bar"><span></span><span></span><span></span><div class="term-title">Wireshark — Follow HTTP Stream</div></div>
+        <div class="term-body">
+<span class="flag">POST</span> / HTTP/1.1<br>
+User-Agent: <span class="alert">B1D3N_RIM_MY_ASS</span><br>
+Host: 37.220.87.68<br>
+<br>
+<span class="comment">machineId=5c20f0d5-4535-4643-91f7…</span><br>
+<span class="comment">LENOVO&amp;configId=23883deb102ef08…</span><br>
+<br>
+<span class="prompt">HTTP/1.1 200 OK</span> <span class="neutral">← check-in accepted</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- CASE 3 -->
+    <div class="case">
+      <div class="case-info">
+        <div class="case-tag">CASE 03 — POLICY &amp; AWARENESS</div>
+        <h3>من الحادثة إلى الوقاية: سياسات قابلة للتطبيق</h3>
+        <p>
+          بعد التحقيقين التقنيين، تحوّل التركيز إلى المصدر البشري: سياسات بريد إلكتروني
+          مبنية على معايير ISO وNIST وNRC، وخطة توعية بجدول زمني وفئات مستهدفة فعلية.
+        </p>
+        <ul>
+          <li>سياسة أمان + إرسال + فتح مرفقات</li>
+          <li>خطة توعية: ورش، محاكاة تصيد، حملات داخلية</li>
+          <li>مطابقة الهوية البصرية لمعايير stc</li>
+        </ul>
+      </div>
+      <div class="terminal">
+        <div class="term-bar"><span></span><span></span><span></span><div class="term-title">policy.md</div></div>
+        <div class="term-body">
+<span class="comment"># سياسة أمان البريد الإلكتروني</span><br>
+<br>
+<span class="flag">الغرض:</span> حماية معلومات الشركة<br>
+&nbsp;&nbsp;من التصيد والبرمجيات الخبيثة<br>
+<br>
+<span class="flag">مصدر:</span> ISO 27001 · NIST · NRC<br>
+<span class="flag">الحالة:</span> <span class="prompt">نافذة ✓</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- CASE 4 -->
+    <div class="case">
+      <div class="case-info">
+        <div class="case-tag">CASE 04 — SIEM LOG ANALYSIS</div>
+        <h3>سطر واحد بين 26 سجلًا يحمل خطرًا</h3>
+        <p>
+          رفع سجلات بروكسي إلى منصة SIEM (Elastic/Kibana) وتصفيتها بالاستعلام
+          <span style="font-family:var(--mono); color:var(--ink)">action:"blocked"</span>
+          كشفت محاولتين لموظف واحد للوصول لموقع مصنف ضمن فئة Hacking.
+        </p>
+        <ul>
+          <li>تجهيز ورفع بيانات السجلات لمنصة SIEM</li>
+          <li>استعلامات بحث للتصفية والتحقيق</li>
+          <li>ربط النتيجة بتقرير حادثة موثّق</li>
+        </ul>
+      </div>
+      <div class="terminal">
+        <div class="term-bar"><span></span><span></span><span></span><div class="term-title">Kibana — Discover</div></div>
+        <div class="term-body">
+<span class="comment">query:</span> <span class="cmd">action: "blocked"</span><br>
+<br>
+Documents (26) <span class="neutral">→</span> <span class="alert">2 matched</span><br>
+<br>
+user: Fahad3315<br>
+url: www.zone-h.org<br>
+category: <span class="alert">Hacking</span><br>
+status: <span class="prompt">403 DENIED</span>
+        </div>
+      </div>
+    </div>
+
+  </section>
+
+  <section id="skills">
+    <div class="sec-head">
+      <span class="sec-num">03</span>
+      <h2 class="sec-title">المهارات</h2>
+      <span class="sec-rule"></span>
+    </div>
+    <div class="skills">
+      <span class="skill"><b>Oledump</b> — تحليل ثابت للبرمجيات الخبيثة</span>
+      <span class="skill"><b>Wireshark</b> — تحليل حركة الشبكة</span>
+      <span class="skill"><b>Elastic / Kibana</b> — SIEM وتحليل السجلات</span>
+      <span class="skill"><b>Policy Writing</b> — ISO 27001 · NIST</span>
+      <span class="skill"><b>Incident Reporting</b> — توثيق رسمي للحوادث</span>
+      <span class="skill"><b>PowerShell</b> — سطر أوامر Windows</span>
+    </div>
+  </section>
+
+  <footer id="contact">
+    <div class="eyebrow" style="justify-content:center;">END OF LOG</div>
+    <h2>لنتحدث</h2>
+    <p>أتطلع لتطبيق هذه المهارات بدور محلل أمن معلومات أو محلل بيانات ضمن فريق يؤمن بأهمية التوثيق الدقيق.</p>
+    <div class="contact-links">
+      <a href="mailto:Sara.alzhrani2004@gmail.com">Sara.alzhrani2004@gmail.com</a>
+      <a href="https://www.linkedin.com/in/sara-alzahrani-10505727b" target="_blank" rel="noopener" id="linkedin-link">LinkedIn Profile</a>
+    </div>
+    <div class="foot-note">stc × مؤسسة مسك — برنامج المهارات · تجربة عمل افتراضي</div>
+  </footer>
+
+</div>
+
+</body>
+</html>
